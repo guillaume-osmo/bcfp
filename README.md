@@ -217,7 +217,7 @@ count_fp = gen.generate_chemfp_count_fingerprint(mol)  # chemfp CountFingerprint
 
 The second call requires chemfp 5.2b1 or later. To control the boundary explicitly, use
 `generate_count_buffer(mol, layout="64_32_packed")` and pass the result to
-`chemfp.countops.CountFingerprint.from_buffer_64_32_packed()`. The `32_32`, `64_32_packed`
+`chemfp.countops.count_from_features_64_32_packed()` (chemfp 5.2b2 naming). The `32_32`, `64_32_packed`
 (12 bytes/feature), and aligned `64_32` (16 bytes/feature) layouts are supported.
 
 RDKit molecules cross into the nanobind C++ extension through `mol.ToBinary()` rather than a SMILES

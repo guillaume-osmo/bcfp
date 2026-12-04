@@ -38,6 +38,17 @@ Documentation = "https://github.com/osmoai/bcfp#readme"
 Repository = "https://github.com/osmoai/bcfp.git"
 Issues = "https://github.com/osmoai/bcfp/issues"
 
+# chemfp (>= 5.2b2) fingerprint-type plug-ins. The entry-point name is the chemfp family name.
+# NOTE: the count group is "chemfp.rdkit.count_types" (what chemfp 5.2b2 reads), not the
+# "chemfp.rdkit_count.types" spelling in the 5.2b2 type_registry docs.
+[project.entry-points."chemfp.rdkit.types"]
+BCFP = "bcfp.chemfp_types:register_bcfp"
+BCFP-ECFP = "bcfp.chemfp_types:register_bcfp_ecfp"
+
+[project.entry-points."chemfp.rdkit.count_types"]
+BCFPCount = "bcfp.chemfp_types:register_bcfp_count"
+BCFP-ECFPCount = "bcfp.chemfp_types:register_bcfp_ecfp_count"
+
 [tool.scikit-build]
 minimum-version = "build-system.requires"
 build-dir = "build/{wheel_tag}"
