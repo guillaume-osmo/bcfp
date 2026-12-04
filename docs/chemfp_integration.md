@@ -177,9 +177,44 @@ Generation (one thread):
   takes 78.0 µs.
 - **Hash choice:** xxhash is within 3% of rdkit_native for BCFP; blake3 is 24% slower (103.0 vs
   78.0 µs).
-- **bcfp's ECFP C++ path is about 3× slower than RDKit's generator** (56.7 vs 19.1 µs through
-  chemfp). The `mol.ToBinary()` hand-off costs 7.5 µs, so most of the gap is inside bcfp's C++.
-  bcfp's own `generate_sparse` for `ecfp/rdkit_native` already uses the RDKit generator (23.0 µs).
+
+The table above was measured before the binding change described next, and the BCFP rows in it
+are 3-4 times the RDKit Morgan rows. Most of that was the Python binding, not the fingerprint:
+
+- every `Mol` was serialised with `ToBinary()` and rebuilt in C++ with `molFromPickle`;
+- rings were perceived again on every molecule, although only ring membership is read;
+- with chirality on (bcfp's default; chemfp's RDKit Morgan types run with it off), both happened
+  on a private copy even for molecules with no stereo mark.
+
+The binding now reads the molecule in place whenever the fingerprint code will not write to it:
+always with chirality off, and with chirality on when stereo is already perceived and the molecule
+has no chiral tag, CIP label, bond stereo or bond direction. Otherwise it takes a C++ copy and
+perceives rings and stereo on it as before. This needs bcfp built against RDKit's own
+Boost.Python (found automatically in a conda environment; `-DBCFP_ZERO_COPY_MOL=OFF` disables
+it); without it the pickle path is kept.
+
+Like for like, count fingerprint through chemfp, µs per molecule, one pinned thread, best of 9.
+Each row is one molecule set with one chirality setting; the reference is RDKit Morgan with the
+same chirality setting, and the last column is BCFP after the change divided by it. The stereo
+isomers are 3,363 isomers enumerated from BBBP (2,438 with assigned centres); BBBP itself has no
+stereo marks. Script: [`benchmarks/chemfp_speed_like_for_like.py`](../benchmarks/chemfp_speed_like_for_like.py),
+results: `benchmarks/chemfp_results/chemfp_speed_like_for_like.csv`.
+
+| molecules | chirality | RDKit Morgan | BCFP before | BCFP after | after / Morgan |
+|---|---|---:|---:|---:|---:|
+| BBBP | off | 18.5 | 56.9 | 18.5 | 1.0 |
+| BBBP | on | 17.1 | 69.4 | 18.8 | 1.1 |
+| stereo isomers | off | 19.0 | 56.6 | 18.7 | 1.0 |
+| stereo isomers | on | 17.8 | 80.9 | 57.1 | 3.2 |
+
+Outputs are unchanged: 0 differences against the previous build on the 4,091 BBBP molecules plus
+the 3,363 isomers, for both kinds, three hashes, chirality on and off, counts and bits. The
+"before" column is lower than the first table (69.4 vs 79.1 µs) because this run was pinned to
+one core.
+
+The last row is what remains: a molecule with stereo marks and chirality on is still copied, its
+rings perceived and its stereo force-assigned. Skipping that changes the fingerprint of 2 of the
+3,363 isomers, so it was left as is.
 
 Conversion, files, search:
 
