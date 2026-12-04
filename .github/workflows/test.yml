@@ -23,11 +23,11 @@ jobs:
       - name: Build BCFP
         run: python -m pip install --no-build-isolation -e .
 
-      - name: Install chemfp 5.2b1
+      - name: Install chemfp 5.2b2
         run: >-
           python -m pip install
           --extra-index-url https://chemfp.com/packages/
-          chemfp==5.2b1
+          chemfp==5.2b2
 
       - name: Test
         run: pytest -q

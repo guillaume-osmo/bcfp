@@ -148,7 +148,11 @@ class FingerprintGenerator:
                 "chemfp is required for generate_chemfp_count_fingerprint()"
             ) from exc
 
-        constructor = getattr(countops.CountFingerprint, f"from_buffer_{layout}")
+        # chemfp 5.2b2 moved these constructors from CountFingerprint class methods
+        # (5.2b1: from_buffer_<layout>) to chemfp.countops functions (count_from_features_<layout>).
+        constructor = getattr(countops, f"count_from_features_{layout}", None)
+        if constructor is None:
+            constructor = getattr(countops.CountFingerprint, f"from_buffer_{layout}")
         return constructor(self.generate_count_buffer(mol, layout))
 
     def _generate_cpp(self, mol, return_type: str):

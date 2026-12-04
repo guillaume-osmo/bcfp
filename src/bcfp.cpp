@@ -381,11 +381,17 @@ std::unordered_map<uint32_t, int> GetMorganFingerprintXXHash(
         return features;
     }
     
-    // Initialize ring info
-    RDKit::MolOps::findSSSR(*const_cast<RDKit::ROMol*>(mol));
-    
-    // Assign stereochemistry if needed
-    if (useChirality) {
+    // With chirality, stereochemistry is perceived here unless the molecule is flagged as already
+    // done (_StereochemDone; the Python binding clears the flag on the private copy it hands
+    // over, so that path always perceives).  Perception follows a fresh SSSR, as it always has:
+    // on rare ring systems the result depends on it.  Without chirality only ring membership is
+    // read, so existing ring info is used as is and the molecule is not written to.
+    const bool perceive_stereo =
+        useChirality && !mol->hasProp(RDKit::common_properties::_StereochemDone);
+    if (perceive_stereo || !mol->getRingInfo()->isInitialized()) {
+        RDKit::MolOps::findSSSR(*const_cast<RDKit::ROMol*>(mol));
+    }
+    if (perceive_stereo) {
         RDKit::MolOps::assignStereochemistry(*const_cast<RDKit::ROMol*>(mol), true, true);
     }
     
@@ -552,11 +558,17 @@ std::unordered_map<uint32_t, int> GetMorganFingerprintBlake3(
         return features;
     }
     
-    // Initialize ring info
-    RDKit::MolOps::findSSSR(*const_cast<RDKit::ROMol*>(mol));
-    
-    // Assign stereochemistry if needed
-    if (useChirality) {
+    // With chirality, stereochemistry is perceived here unless the molecule is flagged as already
+    // done (_StereochemDone; the Python binding clears the flag on the private copy it hands
+    // over, so that path always perceives).  Perception follows a fresh SSSR, as it always has:
+    // on rare ring systems the result depends on it.  Without chirality only ring membership is
+    // read, so existing ring info is used as is and the molecule is not written to.
+    const bool perceive_stereo =
+        useChirality && !mol->hasProp(RDKit::common_properties::_StereochemDone);
+    if (perceive_stereo || !mol->getRingInfo()->isInitialized()) {
+        RDKit::MolOps::findSSSR(*const_cast<RDKit::ROMol*>(mol));
+    }
+    if (perceive_stereo) {
         RDKit::MolOps::assignStereochemistry(*const_cast<RDKit::ROMol*>(mol), true, true);
     }
     
@@ -898,11 +910,17 @@ std::unordered_map<uint32_t, int> GetBondMorganFingerprintV2(
         return features;
     }
     
-    // Initialize ring info (needed for isInRing checks)
-    RDKit::MolOps::findSSSR(*const_cast<RDKit::ROMol*>(mol));
-    
-    // Assign stereochemistry if needed
-    if (useChirality) {
+    // With chirality, stereochemistry is perceived here unless the molecule is flagged as already
+    // done (_StereochemDone; the Python binding clears the flag on the private copy it hands
+    // over, so that path always perceives).  Perception follows a fresh SSSR, as it always has:
+    // on rare ring systems the result depends on it.  Without chirality only ring membership is
+    // read, so existing ring info is used as is and the molecule is not written to.
+    const bool perceive_stereo =
+        useChirality && !mol->hasProp(RDKit::common_properties::_StereochemDone);
+    if (perceive_stereo || !mol->getRingInfo()->isInitialized()) {
+        RDKit::MolOps::findSSSR(*const_cast<RDKit::ROMol*>(mol));
+    }
+    if (perceive_stereo) {
         RDKit::MolOps::assignStereochemistry(*const_cast<RDKit::ROMol*>(mol), true, true);
     }
     
@@ -1083,11 +1101,17 @@ std::unordered_map<uint32_t, int> GetBondMorganFingerprintXXHash(
         return features;
     }
     
-    // Initialize ring info (needed for isInRing checks)
-    RDKit::MolOps::findSSSR(*const_cast<RDKit::ROMol*>(mol));
-    
-    // Assign stereochemistry if needed
-    if (useChirality) {
+    // With chirality, stereochemistry is perceived here unless the molecule is flagged as already
+    // done (_StereochemDone; the Python binding clears the flag on the private copy it hands
+    // over, so that path always perceives).  Perception follows a fresh SSSR, as it always has:
+    // on rare ring systems the result depends on it.  Without chirality only ring membership is
+    // read, so existing ring info is used as is and the molecule is not written to.
+    const bool perceive_stereo =
+        useChirality && !mol->hasProp(RDKit::common_properties::_StereochemDone);
+    if (perceive_stereo || !mol->getRingInfo()->isInitialized()) {
+        RDKit::MolOps::findSSSR(*const_cast<RDKit::ROMol*>(mol));
+    }
+    if (perceive_stereo) {
         RDKit::MolOps::assignStereochemistry(*const_cast<RDKit::ROMol*>(mol), true, true);
     }
     
@@ -1251,11 +1275,17 @@ std::unordered_map<uint32_t, int> GetBondMorganFingerprintBlake3(
         return features;
     }
     
-    // Initialize ring info (needed for isInRing checks)
-    RDKit::MolOps::findSSSR(*const_cast<RDKit::ROMol*>(mol));
-    
-    // Assign stereochemistry if needed
-    if (useChirality) {
+    // With chirality, stereochemistry is perceived here unless the molecule is flagged as already
+    // done (_StereochemDone; the Python binding clears the flag on the private copy it hands
+    // over, so that path always perceives).  Perception follows a fresh SSSR, as it always has:
+    // on rare ring systems the result depends on it.  Without chirality only ring membership is
+    // read, so existing ring info is used as is and the molecule is not written to.
+    const bool perceive_stereo =
+        useChirality && !mol->hasProp(RDKit::common_properties::_StereochemDone);
+    if (perceive_stereo || !mol->getRingInfo()->isInitialized()) {
+        RDKit::MolOps::findSSSR(*const_cast<RDKit::ROMol*>(mol));
+    }
+    if (perceive_stereo) {
         RDKit::MolOps::assignStereochemistry(*const_cast<RDKit::ROMol*>(mol), true, true);
     }
     

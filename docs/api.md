@@ -75,7 +75,7 @@ X = FingerprintGenerator.sortslice_transform(sparse, all_idx, key2col, use_count
 
 The C++ extension returns both chemfp binary fingerprints and packed count-feature buffers without
 materializing a Python feature dictionary. The convenience conversion requires chemfp 5.2b1 or
-later; raw `bytes` and packed buffers do not require chemfp to be installed.
+later (5.2b2 names shown; 5.2b1 used `CountFingerprint.from_buffer_<layout>` class methods); raw `bytes` and packed buffers do not require chemfp to be installed.
 
 ```python
 from chemfp import countops
@@ -86,7 +86,7 @@ mol = Chem.MolFromSmiles('CCO')
 binary_fp = gen.generate_bytes(mol)
 
 packed = gen.generate_count_buffer(mol)  # default: sorted 64_32_packed records
-count_fp = countops.CountFingerprint.from_buffer_64_32_packed(
+count_fp = countops.count_from_features_64_32_packed(
     packed
 )
 
@@ -98,13 +98,29 @@ The available count layouts map directly to chemfp constructors:
 
 | BCFP layout | bytes/feature | chemfp constructor |
 |---|---:|---|
-| `32_32` | 8 | `CountFingerprint.from_buffer_32_32` |
-| `64_32_packed` | 12 | `CountFingerprint.from_buffer_64_32_packed` |
-| `64_32` | 16 | `CountFingerprint.from_buffer_64_32` |
+| `32_32` | 8 | `countops.count_from_features_32_32` |
+| `64_32_packed` | 12 | `countops.count_from_features_64_32_packed` |
+| `64_32` | 16 | `countops.count_from_features_64_32` |
 
 Records use explicit little-endian unsigned integers and increasing feature-index order. BCFP's
 feature keys are 32-bit, so all three layouts are lossless. `generate_bytes()` uses chemfp's bit
 ordering: bit 0 is the least-significant bit of byte 0.
+
+#### chemfp fingerprint types (plug-in)
+
+With chemfp 5.2b2 or later, installing bcfp registers four chemfp fingerprint families through
+Python entry points, so BCFP works anywhere chemfp takes a type string, including its command-line
+tools (`chemfp type BCFP`, `rdkit2fps --type "BCFP fpSize=1024 radius=3 hash=xxhash"`,
+`chemfp rdkit2fpc --type BCFPCount`):
+
+| chemfp family | kind | parameters |
+|---|---|---|
+| `BCFP` | binary, bond-centered | `fpSize`, `radius`, `hash`, `useChirality` |
+| `BCFP-ECFP` | binary, atom-centered | `fpSize`, `radius`, `hash`, `useChirality` |
+| `BCFPCount` | count, bond-centered | `radius`, `hash`, `useChirality` |
+| `BCFP-ECFPCount` | count, atom-centered | `radius`, `hash`, `useChirality` |
+
+The types live in `bcfp/chemfp_types.py`.
 
 At the Python/C++ boundary, BCFP calls RDKit's `mol.ToBinary()` and unpickles it with RDKit's C++
 `MolPickler`. A precomputed `mol.ToBinary()` byte string is also accepted by the low-level `_bcfp`

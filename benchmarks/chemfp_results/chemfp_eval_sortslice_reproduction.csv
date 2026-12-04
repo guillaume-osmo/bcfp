@@ -1,0 +1,3 @@
+family,train,test,vocabulary,vocab_identical,rows_differing,fpc_roundtrip_differing,oov_share_train,oov_share_test
+BCFPCount,3272,819,2047,True,0,0,0.29674555537804964,0.30721538323299485
+BCFP-ECFPCount,3272,819,2047,True,0,0,0.14878378795291172,0.15996946352973837

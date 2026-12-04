@@ -1,0 +1,49 @@
+dataset,build,fingerprint,chirality,type_string,molecules,microseconds_each
+BBBP (no stereo marks),orig,RDKit-MorganCount,0,RDKit-MorganCount radius=2,4091,18.33
+BBBP (no stereo marks),orig,RDKit-MorganCount,1,direct:GetSparseCountFingerprint includeChirality=True,4091,16.98
+BBBP (no stereo marks),orig,RDKit-Morgan 2048 bits,0,RDKit-Morgan fpSize=2048 radius=2,4091,20.99
+BBBP (no stereo marks),orig,RDKit-Morgan 2048 bits,1,direct:GetFingerprint includeChirality=True,4091,17.67
+BBBP (no stereo marks),orig,BCFPCount,0,BCFPCount useChirality=0,4091,56.88
+BBBP (no stereo marks),orig,BCFPCount,1,BCFPCount useChirality=1,4091,69.41
+BBBP (no stereo marks),orig,BCFP 2048 bits,0,BCFP useChirality=0,4091,53.8
+BBBP (no stereo marks),orig,BCFP 2048 bits,1,BCFP useChirality=1,4091,66.31
+BBBP (no stereo marks),orig,BCFPCount xxhash,0,BCFPCount hash=xxhash useChirality=0,4091,58.05
+BBBP (no stereo marks),orig,BCFPCount blake3,0,BCFPCount hash=blake3 useChirality=0,4091,83.11
+BBBP (no stereo marks),orig,BCFP-ECFPCount,0,BCFP-ECFPCount useChirality=0,4091,46.7
+BBBP (no stereo marks),orig,BCFP-ECFPCount,1,BCFP-ECFPCount useChirality=1,4091,51.69
+BBBP (no stereo marks),build,RDKit-MorganCount,0,RDKit-MorganCount radius=2,4091,18.54
+BBBP (no stereo marks),build,RDKit-MorganCount,1,direct:GetSparseCountFingerprint includeChirality=True,4091,17.12
+BBBP (no stereo marks),build,RDKit-Morgan 2048 bits,0,RDKit-Morgan fpSize=2048 radius=2,4091,20.98
+BBBP (no stereo marks),build,RDKit-Morgan 2048 bits,1,direct:GetFingerprint includeChirality=True,4091,17.55
+BBBP (no stereo marks),build,BCFPCount,0,BCFPCount useChirality=0,4091,18.54
+BBBP (no stereo marks),build,BCFPCount,1,BCFPCount useChirality=1,4091,18.75
+BBBP (no stereo marks),build,BCFP 2048 bits,0,BCFP useChirality=0,4091,16.77
+BBBP (no stereo marks),build,BCFP 2048 bits,1,BCFP useChirality=1,4091,16.97
+BBBP (no stereo marks),build,BCFPCount xxhash,0,BCFPCount hash=xxhash useChirality=0,4091,19.58
+BBBP (no stereo marks),build,BCFPCount blake3,0,BCFPCount hash=blake3 useChirality=0,4091,44.77
+BBBP (no stereo marks),build,BCFP-ECFPCount,0,BCFP-ECFPCount useChirality=0,4091,20.09
+BBBP (no stereo marks),build,BCFP-ECFPCount,1,BCFP-ECFPCount useChirality=1,4091,19.93
+stereo isomers of BBBP,orig,RDKit-MorganCount,0,RDKit-MorganCount radius=2,3363,18.97
+stereo isomers of BBBP,orig,RDKit-MorganCount,1,direct:GetSparseCountFingerprint includeChirality=True,3363,17.85
+stereo isomers of BBBP,orig,RDKit-Morgan 2048 bits,0,RDKit-Morgan fpSize=2048 radius=2,3363,21.45
+stereo isomers of BBBP,orig,RDKit-Morgan 2048 bits,1,direct:GetFingerprint includeChirality=True,3363,18.43
+stereo isomers of BBBP,orig,BCFPCount,0,BCFPCount useChirality=0,3363,56.59
+stereo isomers of BBBP,orig,BCFPCount,1,BCFPCount useChirality=1,3363,80.87
+stereo isomers of BBBP,orig,BCFP 2048 bits,0,BCFP useChirality=0,3363,53.86
+stereo isomers of BBBP,orig,BCFP 2048 bits,1,BCFP useChirality=1,3363,77.92
+stereo isomers of BBBP,orig,BCFPCount xxhash,0,BCFPCount hash=xxhash useChirality=0,3363,58.02
+stereo isomers of BBBP,orig,BCFPCount blake3,0,BCFPCount hash=blake3 useChirality=0,3363,84.19
+stereo isomers of BBBP,orig,BCFP-ECFPCount,0,BCFP-ECFPCount useChirality=0,3363,47.12
+stereo isomers of BBBP,orig,BCFP-ECFPCount,1,BCFP-ECFPCount useChirality=1,3363,63.36
+stereo isomers of BBBP,build,RDKit-MorganCount,0,RDKit-MorganCount radius=2,3363,19.0
+stereo isomers of BBBP,build,RDKit-MorganCount,1,direct:GetSparseCountFingerprint includeChirality=True,3363,17.75
+stereo isomers of BBBP,build,RDKit-Morgan 2048 bits,0,RDKit-Morgan fpSize=2048 radius=2,3363,21.35
+stereo isomers of BBBP,build,RDKit-Morgan 2048 bits,1,direct:GetFingerprint includeChirality=True,3363,18.43
+stereo isomers of BBBP,build,BCFPCount,0,BCFPCount useChirality=0,3363,18.66
+stereo isomers of BBBP,build,BCFPCount,1,BCFPCount useChirality=1,3363,57.06
+stereo isomers of BBBP,build,BCFP 2048 bits,0,BCFP useChirality=0,3363,17.0
+stereo isomers of BBBP,build,BCFP 2048 bits,1,BCFP useChirality=1,3363,54.18
+stereo isomers of BBBP,build,BCFPCount xxhash,0,BCFPCount hash=xxhash useChirality=0,3363,19.77
+stereo isomers of BBBP,build,BCFPCount blake3,0,BCFPCount hash=blake3 useChirality=0,3363,46.41
+stereo isomers of BBBP,build,BCFP-ECFPCount,0,BCFP-ECFPCount useChirality=0,3363,19.69
+stereo isomers of BBBP,build,BCFP-ECFPCount,1,BCFP-ECFPCount useChirality=1,3363,36.87

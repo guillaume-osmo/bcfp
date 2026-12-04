@@ -73,6 +73,30 @@ target_include_directories(
     "${BLAKE3_DIR}"
 )
 target_link_libraries(_bcfp PRIVATE ${RDKIT_LIBRARIES})
+
+# Optional: read RDKit molecules in place instead of copying them through a pickle.  This needs
+# the Boost.Python that RDKit itself was built with (conda-forge ships its headers and library).
+option(BCFP_ZERO_COPY_MOL "Read RDKit Mol objects in place through Boost.Python" ON)
+if(BCFP_ZERO_COPY_MOL)
+  find_path(
+    BCFP_BOOST_INCLUDE_DIR
+    NAMES boost/python/extract.hpp
+    HINTS "${RDKIT_PREFIX}/include"
+  )
+  find_library(
+    BCFP_BOOST_PYTHON_LIBRARY
+    NAMES boost_python${Python_VERSION_MAJOR}${Python_VERSION_MINOR}
+    HINTS "${RDKIT_PREFIX}/lib"
+  )
+  if(BCFP_BOOST_INCLUDE_DIR AND BCFP_BOOST_PYTHON_LIBRARY)
+    message(STATUS "bcfp: zero-copy Mol hand-off through ${BCFP_BOOST_PYTHON_LIBRARY}")
+    target_compile_definitions(_bcfp PRIVATE BCFP_HAVE_BOOST_PYTHON=1)
+    target_include_directories(_bcfp PRIVATE "${BCFP_BOOST_INCLUDE_DIR}")
+    target_link_libraries(_bcfp PRIVATE "${BCFP_BOOST_PYTHON_LIBRARY}")
+  else()
+    message(STATUS "bcfp: Boost.Python not found, molecules are copied through a pickle")
+  endif()
+endif()
 set_target_properties(
   _bcfp
   PROPERTIES

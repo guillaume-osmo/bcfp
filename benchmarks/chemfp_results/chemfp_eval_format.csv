@@ -1,0 +1,7 @@
+family,hash,molecules,features,max_key_bits,in_memory_mismatch,fpc_file_mismatch,type_line
+BCFPCount,rdkit_native,4091,238661,32,0,0,BCFPCount/1 radius=2 hash=rdkit_native useChirality=1
+BCFPCount,xxhash,4091,238661,32,0,0,BCFPCount/1 radius=2 hash=xxhash useChirality=1
+BCFPCount,blake3,4091,238661,32,0,0,BCFPCount/1 radius=2 hash=blake3 useChirality=1
+BCFP-ECFPCount,rdkit_native,4091,182106,32,0,0,BCFP-ECFPCount/1 radius=2 hash=rdkit_native useChirality=1
+BCFP-ECFPCount,xxhash,4091,198863,32,0,0,BCFP-ECFPCount/1 radius=2 hash=xxhash useChirality=1
+BCFP-ECFPCount,blake3,4091,198863,32,0,0,BCFP-ECFPCount/1 radius=2 hash=blake3 useChirality=1
