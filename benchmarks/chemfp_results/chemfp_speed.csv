@@ -1,0 +1,41 @@
+section,what,per_second,microseconds_each
+generation,bcfp native  bcfp/rdkit_native  sparse dict,12467.424662489508,80.20902688978583
+generation,bcfp native  bcfp/rdkit_native  packed count buffer,12812.621904835092,78.04803789789743
+generation,bcfp native  bcfp/rdkit_native  2048-bit bytes,13391.347493700703,74.67508407726709
+generation,bcfp native  bcfp/xxhash  sparse dict,12102.701962263085,82.62617745343618
+generation,bcfp native  bcfp/xxhash  packed count buffer,12573.460156663208,79.53260180890284
+generation,bcfp native  bcfp/xxhash  2048-bit bytes,13078.201984282932,76.46311023501364
+generation,bcfp native  bcfp/blake3  sparse dict,9513.688256098001,105.11170568985469
+generation,bcfp native  bcfp/blake3  packed count buffer,9708.596834741385,103.00149620196251
+generation,bcfp native  bcfp/blake3  2048-bit bytes,9916.271738358006,100.84435223087038
+generation,bcfp native  ecfp/rdkit_native  sparse dict,43493.36912456578,22.99201050937172
+generation,bcfp native  ecfp/rdkit_native  packed count buffer,16735.539417934764,59.75307846536113
+generation,bcfp native  ecfp/rdkit_native  2048-bit bytes,18003.867429166672,55.54362160987575
+generation,bcfp native  ecfp/xxhash  sparse dict,14069.34967896584,71.07649058542019
+generation,bcfp native  ecfp/xxhash  packed count buffer,14870.946338981805,67.24521608814229
+generation,bcfp native  ecfp/xxhash  2048-bit bytes,15509.713444671665,64.4757237822178
+generation,bcfp native  ecfp/blake3  sparse dict,13038.100054440805,76.69829160878373
+generation,bcfp native  ecfp/blake3  packed count buffer,13376.7821861359,74.7563940329708
+generation,bcfp native  ecfp/blake3  2048-bit bytes,13892.512804993117,71.98121851941639
+generation,chemfp type  BCFP,13356.037486419946,74.87250623673171
+generation,chemfp type  BCFP hash=xxhash,13185.942962521454,75.83833805760503
+generation,chemfp type  BCFP-ECFP,18254.902943982226,54.779803709099006
+generation,chemfp type  BCFPCount,12642.041610802979,79.10114764576252
+generation,chemfp type  BCFPCount hash=xxhash,12441.411890824513,80.37672964894729
+generation,chemfp type  BCFP-ECFPCount,17628.657919853573,56.72581568865715
+generation,chemfp type  RDKit-Morgan fpSize=2048 radius=2,45820.486222313695,21.824299182425943
+generation,chemfp type  RDKit-MorganCount radius=2,52339.88186367727,19.105889512791926
+generation,chemfp type  RDKit-AtomPairCount,24765.937825742414,40.3780388627388
+generation,chemfp type  RDKit-Fingerprint,1521.29817597009,657.3333326731478
+generation,RDKit only   Mol.ToBinary() (the bcfp boundary cost),133265.57674679742,7.50381324578653
+conversion,packed buffer -> CountFingerprint (count_from_features_64_32_packed),8960664.280110145,0.1115988690949716
+conversion,dict -> CountFingerprint (count_from_dict),427991.5457903005,2.336494750506034
+file I/O,"write FPS (binary, 2048 bits)",1362192.3360157565,0.7341107225172592
+file I/O,read FPS into an arena,1820911.5042450419,0.5491755077985542
+file I/O,write FPC (count),942627.5910646813,1.0608643429061073
+file I/O,read FPC,916822.1926867266,1.09072403348955
+search,"chemfp binary k=10 nearest, all 4091 vs all 4091",2340531381.6254983,1.7478936758193782
+search,"NumPy float32 matmul baseline (multi-threaded BLAS), same task",80699592.9722888,50.69418381583159
+search,"countops.count_tanimoto, one pair per Python call",2607776.8089506207,0.3834683998138644
+Sort&Slice type,chemfp type  BCFP-SortSliceCount (2047 + OOV),10565.909274276859,94.64400782188629
+Sort&Slice type,bcfp sortslice_transform only (keys precomputed),38137.9915542213,26.2205732197063
