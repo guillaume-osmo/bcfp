@@ -4,6 +4,10 @@
 #include "bcfp.h"
 #include <rdkit/GraphMol/MolPickler.h>
 
+#ifdef BCFP_HAVE_BOOST_PYTHON
+#include <boost/python/extract.hpp>
+#endif
+
 #include <algorithm>
 #include <cstdint>
 #include <memory>
@@ -18,7 +22,69 @@ namespace {
 
 using SparseFingerprint = std::unordered_map<uint32_t, int>;
 
-std::unique_ptr<RDKit::ROMol> MolFromPython(const nb::object& mol_obj) {
+// A molecule to fingerprint: either borrowed from the caller's RDKit Mol (no copy) or owned.
+struct MolRef {
+    std::unique_ptr<RDKit::ROMol> owned;
+    const RDKit::ROMol* borrowed = nullptr;
+    const RDKit::ROMol* get() const { return borrowed ? borrowed : owned.get(); }
+};
+
+// RDKit's Python Mol is a Boost.Python object.  When this module is built against the same
+// Boost.Python as RDKit, read the C++ molecule in place: serialising it with ToBinary() and
+// rebuilding it with molFromPickle costs more than a radius-2 Morgan fingerprint.  The caller
+// keeps the Python object alive for the duration of the call.
+//
+// True when nothing on the molecule could carry stereochemistry: no chiral tag, no CIP label, no
+// double-bond stereo and no bond direction.  Perceiving stereochemistry on such a molecule leaves
+// every value the chirality invariants read unchanged, so it can be skipped.
+bool HasNoStereoMarks(const RDKit::ROMol& mol) {
+    for (const auto atom : mol.atoms()) {
+        if (atom->getChiralTag() != RDKit::Atom::ChiralType::CHI_UNSPECIFIED
+            || atom->hasProp(RDKit::common_properties::_CIPCode)) {
+            return false;
+        }
+    }
+    for (const auto bond : mol.bonds()) {
+        if (bond->getStereo() != RDKit::Bond::BondStereo::STEREONONE
+            || bond->getBondDir() != RDKit::Bond::BondDir::NONE) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// The molecule is borrowed only when the fingerprint code will not write to it: ring info is
+// already there, and either chirality is off or RDKit has perceived stereochemistry and left no
+// stereo mark at all, so perceiving again could not change what the invariants read.
+// Otherwise the fingerprint code perceives rings and stereochemistry, which must happen on a
+// private copy; that copy is made in C++ rather than through a pickle.  Bytes input and builds
+// without Boost.Python take the pickle path.
+MolRef MolFromPython(const nb::object& mol_obj, bool use_chirality) {
+    MolRef ref;
+#ifdef BCFP_HAVE_BOOST_PYTHON
+    if (!nb::isinstance<nb::bytes>(mol_obj)) {
+        boost::python::extract<const RDKit::ROMol&> in_place(mol_obj.ptr());
+        if (in_place.check()) {
+            const RDKit::ROMol& live = in_place();
+            if (live.getRingInfo()->isInitialized()) {
+                if (!use_chirality) {
+                    ref.borrowed = &live;
+                    return ref;
+                }
+                // _StereochemDone makes the fingerprint code skip perception (see bcfp.cpp), so
+                // nothing is written to the caller's molecule.
+                if (live.hasProp(RDKit::common_properties::_StereochemDone)
+                    && HasNoStereoMarks(live)) {
+                    ref.borrowed = &live;
+                    return ref;
+                }
+            }
+            ref.owned = std::make_unique<RDKit::ROMol>(live);
+            ref.owned->clearProp(RDKit::common_properties::_StereochemDone);
+            return ref;
+        }
+    }
+#endif
     try {
         nb::bytes binary = nb::isinstance<nb::bytes>(mol_obj)
             ? nb::borrow<nb::bytes>(mol_obj)
@@ -26,9 +92,11 @@ std::unique_ptr<RDKit::ROMol> MolFromPython(const nb::object& mol_obj) {
         std::string pickle(
             static_cast<const char*>(binary.data()), binary.size()
         );
-        auto mol = std::make_unique<RDKit::ROMol>();
-        RDKit::MolPickler::molFromPickle(pickle, *mol);
-        return mol;
+        ref.owned = std::make_unique<RDKit::ROMol>();
+        RDKit::MolPickler::molFromPickle(pickle, *ref.owned);
+        // Always perceive stereochemistry on the private copy (see bcfp.cpp).
+        ref.owned->clearProp(RDKit::common_properties::_StereochemDone);
+        return ref;
     } catch (const std::exception& e) {
         throw std::runtime_error(
             "Failed to convert molecule from RDKit binary: " + std::string(e.what())
@@ -133,11 +201,12 @@ nb::object FormatFingerprint(
 template <typename Generator>
 nb::object GenerateFingerprint(
     const nb::object& mol_obj,
+    bool use_chirality,
     const std::string& return_type,
     int n_bits,
     Generator&& generator
 ) {
-    auto mol = MolFromPython(mol_obj);
+    auto mol = MolFromPython(mol_obj, use_chirality);
     SparseFingerprint features;
     {
         nb::gil_scoped_release release;
@@ -155,7 +224,7 @@ std::vector<int> GetMorganFingerprintAsBitVectPython(
     int nBits = 2048,
     bool useChirality = true
 ) {
-    auto mol = MolFromPython(mol_obj);
+    auto mol = MolFromPython(mol_obj, useChirality);
     nb::gil_scoped_release release;
     auto result = bcfp::GetMorganFingerprintAsBitVect(
         mol.get(), radius, nBits, useChirality
@@ -173,7 +242,7 @@ nb::object GetMorganFingerprintPython(
     int nBits = 2048
 ) {
     return GenerateFingerprint(
-        mol_obj, returnType, nBits, [=](const RDKit::ROMol* mol) {
+        mol_obj, useChirality, returnType, nBits, [=](const RDKit::ROMol* mol) {
             return bcfp::GetMorganFingerprint(mol, radius, useCounts, useChirality);
         }
     );
@@ -189,7 +258,7 @@ nb::object GetMorganFingerprintXXHashPython(
     int nBits = 2048
 ) {
     return GenerateFingerprint(
-        mol_obj, returnType, nBits, [=](const RDKit::ROMol* mol) {
+        mol_obj, useChirality, returnType, nBits, [=](const RDKit::ROMol* mol) {
             return bcfp::GetMorganFingerprintXXHash(
                 mol, radius, useCounts, useChirality
             );
@@ -204,7 +273,7 @@ std::vector<int> GetMorganFingerprintXXHashAsBitVectPython(
     int nBits = 2048,
     bool useChirality = true
 ) {
-    auto mol = MolFromPython(mol_obj);
+    auto mol = MolFromPython(mol_obj, useChirality);
     nb::gil_scoped_release release;
     auto result = bcfp::GetMorganFingerprintXXHashAsBitVect(
         mol.get(), radius, nBits, useChirality
@@ -224,7 +293,7 @@ nb::object GetMorganFingerprintBlake3Python(
     int nBits = 2048
 ) {
     return GenerateFingerprint(
-        mol_obj, returnType, nBits, [=](const RDKit::ROMol* mol) {
+        mol_obj, useChirality, returnType, nBits, [=](const RDKit::ROMol* mol) {
             return bcfp::GetMorganFingerprintBlake3(
                 mol, radius, useCounts, useChirality
             );
@@ -239,7 +308,7 @@ std::vector<int> GetMorganFingerprintBlake3AsBitVectPython(
     int nBits = 2048,
     bool useChirality = true
 ) {
-    auto mol = MolFromPython(mol_obj);
+    auto mol = MolFromPython(mol_obj, useChirality);
     nb::gil_scoped_release release;
     auto result = bcfp::GetMorganFingerprintBlake3AsBitVect(
         mol.get(), radius, nBits, useChirality
@@ -264,7 +333,7 @@ nb::object GetBondMorganFingerprintNativePython(
     int nBits = 2048
 ) {
     return GenerateFingerprint(
-        mol_obj, returnType, nBits, [=](const RDKit::ROMol* mol) {
+        mol_obj, useChirality, returnType, nBits, [=](const RDKit::ROMol* mol) {
             return bcfp::GetBondMorganFingerprintNative(
                 mol, radius, useCounts, includeSharedAtomInvariants,
                 includeEndpointAtoms, oriented, useChirality, nullptr
@@ -290,7 +359,7 @@ nb::object GetBondMorganFingerprintXXHashPython(
     int nBits = 2048
 ) {
     return GenerateFingerprint(
-        mol_obj, returnType, nBits, [=](const RDKit::ROMol* mol) {
+        mol_obj, useChirality, returnType, nBits, [=](const RDKit::ROMol* mol) {
             return bcfp::GetBondMorganFingerprintXXHash(
                 mol, radius, useCounts, includeSharedAtomInvariants,
                 includeEndpointAtoms, oriented, useChirality, nullptr
@@ -312,7 +381,7 @@ nb::object GetBondMorganFingerprintBlake3Python(
     int nBits = 2048
 ) {
     return GenerateFingerprint(
-        mol_obj, returnType, nBits, [=](const RDKit::ROMol* mol) {
+        mol_obj, useChirality, returnType, nBits, [=](const RDKit::ROMol* mol) {
             return bcfp::GetBondMorganFingerprintBlake3(
                 mol, radius, useCounts, includeSharedAtomInvariants,
                 includeEndpointAtoms, oriented, useChirality, nullptr
